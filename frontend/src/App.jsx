@@ -43,7 +43,10 @@ export default function App() {
     <>
       <header className="topbar">
         <h1>Data<span>Dash</span></h1>
-        <p className="muted">Sales analytics · React + Flask + PostgreSQL</p>
+        <p className="muted">
+          Sales analytics · React + Flask + PostgreSQL
+          <span style={{ marginLeft: 12, padding: '2px 8px', background: 'rgba(239,68,68,0.15)', color: '#ef4444', borderRadius: 3, fontSize: 11, fontWeight: 600 }}>DEMO DATA</span>
+        </p>
       </header>
 
       <main>
