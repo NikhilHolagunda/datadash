@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: datadash
+    ports: ["5432:5432"]
+    volumes:
+      - datadash_db:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d datadash"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/datadash
+      CORS_ORIGINS: http://localhost:5173
+    command: sh -c "python seed.py --if-empty && gunicorn 'app:create_app()' --bind 0.0.0.0:5000"
+    ports: ["5000:5000"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: node:20-alpine
+    working_dir: /app
+    volumes: ["./frontend:/app"]
+    environment:
+      VITE_API_URL: http://localhost:5000
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    ports: ["5173:5173"]
+    depends_on: [api]
+
+volumes:
+  datadash_db:

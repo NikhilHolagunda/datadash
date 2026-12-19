@@ -5,8 +5,26 @@ An interactive analytics dashboard with charts, filters, and live SQL-backed que
 > **Stack:** React 18 + Vite + Recharts · Flask 3 (Python 3.11) · PostgreSQL 15
 
 ## Live demo
-- Frontend: `https://datadash-nikhil.vercel.app`
+- Frontend: https://datadash-tawny.vercel.app (demo mode: works in the browser with no server)
 - API: `https://datadash-api.onrender.com`
+
+## Start here (Windows, one click)
+
+1. Install and open [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+2. Double-click **`Start DataDash.bat`**. The first start takes a few minutes and fills the database
+   with 5,000 sample orders.
+3. Your browser opens http://localhost:5173.
+4. When you are done, double-click **`Stop DataDash.bat`**. Your data is kept.
+
+## Tests
+
+Every push and pull request runs the API tests (against a real PostgreSQL) and the frontend build on
+GitHub Actions. To run the API tests yourself (they reseed the database):
+
+```bash
+docker compose up -d db
+cd backend && pip install -r requirements-dev.txt && python -m pytest
+```
 
 ---
 
