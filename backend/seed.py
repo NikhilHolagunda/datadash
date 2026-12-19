@@ -4,15 +4,23 @@ Generates ~5,000 orders across ~50 customers and ~30 products spread over the la
 Idempotent-ish: clears the orders table before seeding to keep numbers consistent.
 
 Run:
-    python seed.py
+    python seed.py             # always reseed
+    python seed.py --if-empty  # seed only when there are no orders yet (used by docker compose)
 """
 import random
+import sys
 from datetime import date, timedelta
 from app.db import get_conn
 
 CATEGORIES = ["electronics", "grocery", "fitness", "stationery", "home", "books"]
 FIRST = ["Nikhil", "Priya", "Aarav", "Maya", "Jordan", "Alex", "Sam", "Riya", "Tara", "Kai"]
 LAST  = ["Holagunda", "Rao", "Patel", "Singh", "Khan", "Lee", "Smith", "Garcia", "Liu", "Mehta"]
+
+
+def has_orders():
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT EXISTS (SELECT 1 FROM orders);")
+        return cur.fetchone()[0]
 
 
 def seed():
@@ -58,4 +66,7 @@ def seed():
 
 
 if __name__ == "__main__":
-    seed()
+    if "--if-empty" in sys.argv and has_orders():
+        print("Data already there, skipping seed.")
+    else:
+        seed()
